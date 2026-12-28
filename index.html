@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poetry Prompts</title>
 <meta name="description" content="1,100 poetry prompts for the stage, the page, and the part you usually leave out.">
+<meta name="theme-color" content="#121014">
+<meta property="og:title" content="Poetry Prompts">
+<meta property="og:description" content="1,100 poetry prompts, with a quiet place to write from them.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#list">Skip to prompts</a>
 <header class="top">
   <h1>Poetry Prompts</h1>
   <p class="tag">For the stage, the page, and the part you usually leave out.</p>
@@ -16,12 +22,55 @@
     <select id="sec" aria-label="Filter by section"><option value="">All sections</option></select>
     <button id="rand" type="button" title="Random prompt from current results">Random</button>
   </div>
-  <p id="count" class="count" aria-live="polite"></p>
+  <div class="views" role="group" aria-label="Show">
+    <button type="button" data-view="all" aria-pressed="true">All</button>
+    <button type="button" data-view="saved" aria-pressed="false">Saved <span id="nsaved">0</span></button>
+    <button type="button" data-view="written" aria-pressed="false">My drafts <span id="nwritten">0</span></button>
+    <p id="count" class="count" aria-live="polite"></p>
+  </div>
 </header>
-<main id="list"></main>
-<p id="empty" class="empty" hidden>Nothing matches. Write the prompt you were looking for.</p>
-<footer>Tap a prompt to copy it. <a href="#" id="totop">Back to top</a></footer>
-<div id="toast" class="toast" hidden></div>
+<main>
+  <section id="today" class="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today’s prompt</h2>
+    <p id="today-text"></p>
+    <button id="today-write" type="button">Write from this</button>
+  </section>
+  <div id="list" tabindex="-1"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+<noscript><p class="empty">This page needs JavaScript to show the prompts.</p></noscript>
+<footer>
+  <p>Tap a prompt to copy it. Saved prompts and drafts stay in this browser.</p>
+  <p><button id="backup" type="button" class="plain">Download a backup</button> · <button id="restore" type="button" class="plain">Restore from a backup</button> · <a href="#" id="totop">Back to top</a></p>
+  <input id="file" type="file" accept="application/json,.json" hidden>
+</footer>
+
+<dialog id="desk" aria-labelledby="desk-prompt">
+  <div class="desk">
+    <div class="deskbar">
+      <span id="desk-section"></span>
+      <button id="desk-close" type="button">Done</button>
+    </div>
+    <p id="desk-prompt" class="deskprompt"></p>
+    <input id="desk-title" type="text" maxlength="200" placeholder="Title, if it has one" aria-label="Title" autocomplete="off">
+    <textarea id="desk-text" aria-label="Your draft" placeholder="Start anywhere." spellcheck="true"></textarea>
+    <p id="desk-status" class="count" role="status"></p>
+    <div class="deskbar">
+      <span class="timer">
+        <label for="desk-minutes">Timer</label>
+        <select id="desk-minutes"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="20">20 min</option></select>
+        <button id="desk-timer" type="button">Start</button>
+        <output id="desk-clock" aria-label="Time left"></output>
+      </span>
+      <span>
+        <button id="desk-download" type="button">Download</button>
+        <button id="desk-delete" type="button">Delete draft</button>
+      </span>
+    </div>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="lib.js"></script>
 <script src="prompts.js"></script>
 <script src="app.js"></script>
 </body>
