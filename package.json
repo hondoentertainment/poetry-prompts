@@ -1,0 +1,14 @@
+{
+  "name": "poetry-prompts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2,200 poetry prompts with a place to write from them.",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/lib.test.js",
+    "test:e2e": "node --test tests/browser.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
