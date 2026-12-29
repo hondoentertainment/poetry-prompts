@@ -36,6 +36,7 @@ test('write, reload, find the draft, then delete it', async (t) => {
   assert.equal(await page.inputValue('#desk-text'), 'I am hiding\nthe broken lamp <b>');
   page.on('dialog', (d) => d.accept());
   await page.click('#desk-delete');
+  await page.waitForSelector('#empty', { state: 'visible' });
   assert.match(await page.textContent('#empty'), /No drafts yet/);
 });
 
