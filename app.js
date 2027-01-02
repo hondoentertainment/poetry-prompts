@@ -188,22 +188,47 @@
     $('desk-prompt').textContent = p.text;
     deskTitle.value = draft.title;
     deskText.value = draft.text;
+    // Coming back to a draft keeps it as it was, so a bad session can be undone.
+    if (state.drafts[p.id] && Date.now() - Date.parse(state.drafts[p.id].updated) > SITTING) keep(p.id);
     $('desk-delete').hidden = !state.drafts[p.id];
     status(state.drafts[p.id] ? 'Saved in this browser' : 'New draft');
     stopTimer();
     desk.showModal();
+    tools.opened();
     deskText.focus();
+  }
+
+  const SITTING = 30 * 60000;
+
+  function keep(id) {
+    return save((s) => {
+      if (s.drafts[id]) s.drafts[id] = lib.keepVersion(s.drafts[id], new Date().toISOString());
+    });
   }
 
   function saveDraft() {
     const id = current.id, title = deskTitle.value, text = deskText.value;
     const ok = save((s) => {
-      if (title.trim() || text.trim()) s.drafts[id] = { title, text, updated: new Date().toISOString() };
+      if (title.trim() || text.trim()) s.drafts[id] = { ...s.drafts[id], title, text, updated: new Date().toISOString() };
+      // Clearing the page is not deleting: kept versions stay until the draft is deleted.
+      else if (s.drafts[id]?.versions) Object.assign(s.drafts[id], { title, text, updated: new Date().toISOString() });
       else delete s.drafts[id];
     });
     $('desk-delete').hidden = !state.drafts[id];
     status(ok ? 'Saved in this browser' : NOT_SAVED);
+    tools.changed();
   }
+
+  const tools = window.DeskTools({
+    desk, text: deskText, title: deskTitle, show, download, save: saveDraft,
+    draft: () => state.drafts[current.id],
+    prompt: () => current,
+    keep: () => keep(current.id),
+    setForm: (form) => save((s) => {
+      const draft = s.drafts[current.id] || { title: '', text: '', updated: new Date().toISOString() };
+      s.drafts[current.id] = { ...draft, form };
+    }),
+  });
 
   deskText.maxLength = lib.MAX_DRAFT;
   deskText.addEventListener('input', saveDraft);
@@ -211,7 +236,9 @@
   $('desk-close').addEventListener('click', () => desk.close());
   desk.addEventListener('close', () => {
     stopTimer();
-    const id = current.id;
+    const id = current.id, left = state.drafts[id];
+    // A form picked for a poem that was never started is not a draft.
+    if (left && !left.title && !left.text && !left.versions) save((s) => { delete s.drafts[id]; });
     refreshRow(id);
     document.querySelector('#p' + id + ' .write')?.focus();
   });
@@ -235,9 +262,9 @@
     download('prompt-' + current.id + '.txt', lib.draftFile(current, { title: deskTitle.value, text: deskText.value }), 'text/plain;charset=utf-8');
   });
   $('desk-delete').addEventListener('click', () => {
-    if (!confirm('Delete this draft? This can’t be undone.')) return;
+    if (!confirm('Delete this draft and its kept versions? This can’t be undone.')) return;
     deskTitle.value = deskText.value = '';
-    saveDraft();
+    save((s) => { delete s.drafts[current.id]; });
     desk.close();
   });
 

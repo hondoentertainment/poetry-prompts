@@ -99,3 +99,66 @@ test('fits a phone', async (t) => {
   assert.ok(await page.isVisible('#desk-text'));
   assert.ok(await page.evaluate(() => document.querySelector('.desk').scrollWidth <= innerWidth));
 });
+
+test('a triolet is guided, and its repeated lines fill in', async (t) => {
+  const page = await open(t);
+  await page.click('#p1 .write');
+  await page.click('[data-panel=form]');
+  await page.selectOption('#form-pick', 'triolet');
+  await page.fill('#desk-text', 'The door was open all the night\nand no one came\nexcept the light');
+  await page.waitForSelector('.lines .yes');
+  assert.match(await page.textContent('.lines'), /✓ rhymes with “night”/);
+  await page.click('text=Add the repeated line');
+  assert.match(await page.inputValue('#desk-text'), /light\nThe door was open all the night$/);
+  await page.click('#desk-close');
+  await page.click('#p1 .write');
+  assert.equal(await page.inputValue('#form-pick'), 'triolet');
+});
+
+test('a rhyme goes in at the cursor', async (t) => {
+  const page = await open(t);
+  await page.click('#p1 .write');
+  await page.fill('#desk-text', 'I left the kitchen light\nand found the');
+  await page.click('[data-panel=rhymes]');
+  await page.fill('#rhyme-word', 'light');
+  await page.locator('.word', { hasText: /^night$/ }).click();
+  assert.equal(await page.inputValue('#desk-text'), 'I left the kitchen light\nand found the night');
+  await page.fill('#rhyme-word', 'zzyx');
+  await page.waitForSelector('text=isn’t in the dictionary');
+});
+
+test('an earlier version can be compared and brought back', async (t) => {
+  const page = await open(t);
+  await page.click('#p1 .write');
+  await page.fill('#desk-text', 'one\ntwo');
+  await page.click('[data-panel=versions]');
+  await page.click('text=Keep this version');
+  await page.fill('#desk-text', 'one\nthree');
+  await page.click('.versions button');
+  assert.equal(await page.textContent('.diff del'), 'two');
+  assert.equal(await page.textContent('.diff ins'), 'three');
+  await page.click('text=Bring this version back');
+  assert.equal(await page.inputValue('#desk-text'), 'one\ntwo');
+  assert.equal(await page.locator('.versions li').count(), 2);
+  await page.fill('#desk-text', '');
+  await page.click('#desk-close');
+  assert.equal(await page.textContent('#nwritten'), '1');
+  page.on('dialog', (d) => d.accept());
+  await page.click('#p1 .write');
+  await page.click('#desk-delete');
+  await page.waitForFunction(() => document.getElementById('nwritten').textContent === '0');
+});
+
+test('a poem saves as a picture, and a long one says it will not fit', async (t) => {
+  const page = await open(t, { acceptDownloads: true, viewport: { width: 360, height: 640 } });
+  await page.click('#p1 .write');
+  await page.fill('#desk-text', 'one line');
+  await page.click('[data-panel=picture]');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Save picture')]);
+  const png = fs.readFileSync(await download.path());
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1350);
+  assert.ok(await page.evaluate(() => document.querySelector('.desk').scrollWidth <= innerWidth));
+  await page.fill('#desk-text', 'line\n'.repeat(80));
+  assert.ok(await page.isDisabled('text=Save picture'));
+});

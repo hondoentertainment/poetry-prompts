@@ -7,7 +7,7 @@
 <meta name="description" content="2,200 poetry prompts for the stage, the page, and the part you usually leave out.">
 <meta name="theme-color" content="#121014">
 <meta property="og:title" content="Poetry Prompts">
-<meta property="og:description" content="2,200 poetry prompts, with a quiet place to write from them.">
+<meta property="og:description" content="2,200 poetry prompts, with a quiet place to write, forms to try and rhymes to find.">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -55,6 +55,13 @@
     <input id="desk-title" type="text" maxlength="200" placeholder="Title, if it has one" aria-label="Title" autocomplete="off">
     <textarea id="desk-text" aria-label="Your draft" placeholder="Start anywhere." spellcheck="true"></textarea>
     <p id="desk-status" class="count" role="status"></p>
+    <div class="tabs" role="group" aria-label="Writing tools">
+      <button type="button" data-panel="form" aria-expanded="false" aria-controls="panel">Form</button>
+      <button type="button" data-panel="rhymes" aria-expanded="false" aria-controls="panel">Rhymes</button>
+      <button type="button" data-panel="versions" aria-expanded="false" aria-controls="panel">Versions</button>
+      <button type="button" data-panel="picture" aria-expanded="false" aria-controls="panel">Picture</button>
+    </div>
+    <section id="panel" class="panel" aria-label="Writing tool" hidden></section>
     <div class="deskbar">
       <span class="timer">
         <label for="desk-minutes">Timer</label>
@@ -71,7 +78,9 @@
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="lib.js"></script>
+<script src="forms.js"></script>
 <script src="prompts.js"></script>
+<script src="desk.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

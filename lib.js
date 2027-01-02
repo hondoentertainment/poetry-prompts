@@ -4,6 +4,7 @@
   else root.PromptLib = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   const MAX_DRAFT = 100000;
+  const MAX_VERSIONS = 20;
 
   function filterPrompts(prompts, options) {
     const raw = (options.query || '').trim();
@@ -68,10 +69,54 @@
       state.drafts[id] = {
         title: typeof draft.title === 'string' ? draft.title.slice(0, 200) : '',
         text: draft.text,
-        updated: Number.isFinite(Date.parse(draft.updated)) ? draft.updated : new Date(0).toISOString(),
+        updated: readDate(draft.updated),
       };
+      if (typeof draft.form === 'string' && /^[a-z]{1,20}$/.test(draft.form)) state.drafts[id].form = draft.form;
+      const versions = (Array.isArray(draft.versions) ? draft.versions : [])
+        .filter((v) => v && typeof v.text === 'string' && v.text.length <= MAX_DRAFT)
+        .map((v) => ({ title: typeof v.title === 'string' ? v.title.slice(0, 200) : '', text: v.text, at: readDate(v.at) }));
+      if (versions.length) state.drafts[id].versions = versions.slice(-MAX_VERSIONS);
     }
     return { state, dropped };
+  }
+
+  function readDate(value) {
+    return Number.isFinite(Date.parse(value)) ? value : new Date(0).toISOString();
+  }
+
+  // Keeps the draft as it stands. The same words are never kept twice in a row, and the oldest
+  // version goes once there are 20.
+  function keepVersion(draft, at) {
+    const versions = draft.versions || [], last = versions.at(-1);
+    if (!draft.text.trim() || (last && last.text === draft.text && last.title === draft.title)) return draft;
+    return { ...draft, versions: [...versions, { title: draft.title, text: draft.text, at }].slice(-MAX_VERSIONS) };
+  }
+
+  // Line by line: what stayed, what went and what came.
+  function diffLines(before, after) {
+    const a = before.split('\n').slice(0, 1500), b = after.split('\n').slice(0, 1500);
+    const width = b.length + 1, size = new Uint16Array((a.length + 1) * width);
+    for (let i = a.length - 1; i >= 0; i--) {
+      for (let j = b.length - 1; j >= 0; j--) {
+        size[i * width + j] = a[i] === b[j] ? size[(i + 1) * width + j + 1] + 1 : Math.max(size[(i + 1) * width + j], size[i * width + j + 1]);
+      }
+    }
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { out.push({ kind: 'same', text: a[i] }); i++; j++; }
+      else if (j >= b.length || (i < a.length && size[(i + 1) * width + j] >= size[i * width + j + 1])) out.push({ kind: 'out', text: a[i++] });
+      else out.push({ kind: 'in', text: b[j++] });
+    }
+    return out;
+  }
+
+  function mergeVersions(ours, theirs) {
+    const seen = new Set();
+    return [...(ours || []), ...(theirs || [])]
+      .filter((v) => { const key = v.title + '\n' + v.text; return !seen.has(key) && seen.add(key); })
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+      .slice(-MAX_VERSIONS);
   }
 
   // Importing never discards writing: the newer draft wins, and the other one is
@@ -84,11 +129,14 @@
         merged.drafts[id] = theirs;
         continue;
       }
+      const versions = mergeVersions(ours.versions, theirs.versions);
+      if (versions.length) merged.drafts[id] = { ...ours, versions };
       if (!theirs.text.trim() || ours.text.includes(theirs.text)) continue;
       const [first, second] = Date.parse(theirs.updated) > Date.parse(ours.updated) ? [theirs, ours] : [ours, theirs];
       merged.drafts[id] = first.text.includes(second.text)
         ? first
         : { ...first, title: first.title || second.title, text: first.text + '\n\n---\n\n' + second.text };
+      if (versions.length) merged.drafts[id] = { ...merged.drafts[id], versions };
     }
     return merged;
   }
@@ -97,5 +145,5 @@
     return [draft.title || 'Untitled', '', draft.text.trimEnd(), '', '---', 'Prompt ' + prompt.id + ' (' + prompt.section + '): ' + prompt.text, ''].join('\n');
   }
 
-  return { MAX_DRAFT, filterPrompts, dailyIndex, countWords, countLines, formatClock, emptyState, readState, mergeStates, draftFile };
+  return { MAX_DRAFT, keepVersion, diffLines, filterPrompts, dailyIndex, countWords, countLines, formatClock, emptyState, readState, mergeStates, draftFile };
 });
