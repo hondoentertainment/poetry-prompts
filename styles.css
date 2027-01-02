@@ -57,4 +57,36 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .deskbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;font:14px system-ui,sans-serif;color:var(--muted)}
 .deskbar button,.deskbar select{font:14px system-ui,sans-serif;flex:none;min-height:2.5rem}
 .timer output{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:.4rem}
-@media (max-width:520px){li{flex-wrap:wrap}li .t{flex-basis:calc(100% - 4rem)}li .star{margin-left:2.8rem}dialog{border:0;border-radius:0;height:100dvh}body{font-size:17px}h1{font-size:1.6rem}.top{padding-top:1rem}li .n{flex-basis:2.6rem}}
+@media (max-width:520px){.picture canvas{width:8rem!important;height:10rem!important}.side{flex-basis:8rem!important}li{flex-wrap:wrap}li .t{flex-basis:calc(100% - 4rem)}li .star{margin-left:2.8rem}dialog{border:0;border-radius:0;height:100dvh}body{font-size:17px}h1{font-size:1.6rem}.top{padding-top:1rem}li .n{flex-basis:2.6rem}}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem}
+.tabs button{font:14px system-ui,sans-serif;min-height:2.5rem;padding:.4rem .8rem;color:var(--ink);border-color:var(--line)}
+.tabs button[aria-expanded=true],.tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.panel{flex:0 1 auto;max-height:45%;overflow:auto;padding:.9rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;font:14px/1.5 system-ui,sans-serif}
+.panel button,.panel select,.panel input{font:14px system-ui,sans-serif;min-height:2.5rem;background:var(--bg)}
+.panel label{display:flex;align-items:center;gap:.6rem;color:var(--muted)}
+.panel button{margin:0 .4rem .4rem 0}
+.panel h3{font:600 13px system-ui,sans-serif;color:var(--muted);margin:.8rem 0 .3rem}
+.note{color:var(--muted);margin:.6rem 0}
+.lines li{padding:.3rem;gap:.8rem;border:0;flex-wrap:nowrap}
+.lines li.gap{margin-top:.7rem}
+.lines li .n{flex:0 0 1.6rem;line-height:1.5}
+.lines li[aria-current]{background:#2a2216;box-shadow:inset 3px 0 0 var(--accent)}
+.yes{color:#9ccc9c}.off{color:#f0a08c}
+.rhymes .word{min-height:2.25rem;padding:.3rem .6rem;color:var(--ink);border-color:var(--line)}
+.rhymes p{margin:0}
+.versions{list-style:none;margin:.6rem 0 0;padding:0}
+.versions li{align-items:center;flex-wrap:wrap}
+.versions .note{margin:0}
+.diff{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:.6rem 0 1rem}
+.diff>*{display:block}
+.diff del{color:#f0a08c}.diff ins{color:#9ccc9c}
+.picture{display:flex;flex-wrap:wrap;gap:1rem}
+.picture canvas{width:12rem;height:15rem;border:1px solid var(--line)}
+.side{flex:1 1 14rem;display:flex;flex-direction:column;align-items:flex-start;gap:.7rem}
+.side .note{margin:0}
+@media (min-width:900px){
+dialog:has(.panel:not([hidden])){width:min(68rem,100vw)}
+.desk:has(.panel:not([hidden])){display:grid;grid-template-columns:1fr 24rem;grid-template-rows:auto auto auto 1fr auto auto auto;column-gap:1.1rem}
+.desk:has(.panel:not([hidden]))>*{grid-column:1}
+.desk>.panel:not([hidden]){grid-column:2;grid-row:1/-1;max-height:none}
+}
